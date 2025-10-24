@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useFilter } from "../components/FilterContext"; 
+import { useFilter } from "./useFilter";
 
 interface Product {
   category: string;
@@ -19,7 +19,6 @@ const Sidebar: React.FC = () => {
     setMinPrice,
     maxPrice,
     setMaxPrice,
-    keyword,
     setKeyword,
   } = useFilter();
 

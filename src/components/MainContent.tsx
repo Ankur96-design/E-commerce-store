@@ -1,14 +1,25 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { useFilter } from "./FilterContext";
+import { useFilter } from "./useFilter";
 import { Tally3 } from "lucide-react";
 import BookCard from "./BookCard";
+
+
+interface Product {
+  id: number;
+  title: string;
+  price: number;
+  thumbnail: string;
+  category: string;
+  rating: number;
+}
 
 const MainContent: React.FC = () => {
   const { searchQuery, selectedCategory, minPrice, maxPrice, keyword } = useFilter();
 
-  const [products, setProducts] = useState<any[]>([]);
-  const [filter, setFilter] = useState("all");
+ 
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filter, setFilter] = useState<"all" | "cheap" | "expensive" | "popular">("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const itemsPerPage = 12;
@@ -23,14 +34,13 @@ const MainContent: React.FC = () => {
       url = `https://dummyjson.com/products/search?q=${keyword}`;
     }
 
+    // ✅ Type the Axios response
     axios
-      .get(url)
+      .get<{ products: Product[] }>(url)
       .then((response) => {
         setProducts(response.data.products || []);
       })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
-      });
+      .catch((error) => console.error("Error fetching data:", error));
   }, [currentPage, keyword]);
 
   // Filter & sort products
@@ -88,16 +98,12 @@ const MainContent: React.FC = () => {
     const buttons: number[] = [];
     const startPage = Math.max(1, currentPage - 2);
     const endPage = Math.min(totalPages, currentPage + 2);
-
-    for (let i = startPage; i <= endPage; i++) {
-      buttons.push(i);
-    }
-
+    for (let i = startPage; i <= endPage; i++) buttons.push(i);
     return buttons;
   };
 
   return (
-    <section className="xl:w-[55rem] mr - [10rem] lg:w-[55rem] sm:w-[40rem] xs:w-[20rem] p-5">
+    <section className="xl:w-[55rem] mr-[10rem] lg:w-[55rem] sm:w-[40rem] xs:w-[20rem] p-5">
       <div className="flex flex-col sm:flex-row justify-between items-center mb-5">
         {/* Filter Dropdown */}
         <div className="relative">
